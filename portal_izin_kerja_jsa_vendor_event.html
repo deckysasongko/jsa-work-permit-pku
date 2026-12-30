@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portal Izin Kerja & JSA Vendor Event - PT Persaudaraan Kreatif Utama</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e3a8a',
+              900: '#0f172a',
+              950: '#090e1a',
+            },
+            safety: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Minimum 44px touch targets for mobile usability */
+    .touch-btn {
+      min-height: 44px;
+    }
+
+    /* Signature canvas styling */
+    .sig-canvas {
+      touch-action: none;
+      background-color: #ffffff;
+      background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px),
+                        linear-gradient(to bottom, #f1f5f9 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Hide scrollbar for clean mobile look */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Toast animation */
+    @keyframes slideDown {
+      from { transform: translate(-50%, -120%); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideDown 0.25s ease-out forwards;
+    }
+
+    /* Print styling for PDF Export */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+      }
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Custom Modal Dialog (No alert/confirm) -->
+  <div id="modal-overlay" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+      <div class="p-5">
+        <div class="flex items-start gap-3">
+          <div id="modal-icon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 id="modal-title" class="text-base font-bold text-slate-900">Konfirmasi</h3>
+            <p id="modal-message" class="mt-1 text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+      <div id="modal-actions" class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Mobile-First Header -->
+  <header class="no-print sticky top-0 z-40 bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 text-white shadow-lg">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-safety-500 text-navy-900 flex items-center justify-center shrink-0 shadow-md">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate leading-tight">Portal Izin Kerja & JSA Vendor</h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate">PT Persaudaraan Kreatif Utama • K3 Event</p>
+        </div>
+      </div>
+      <!-- Sync Status Pill -->
+      <button onclick="switchTab('setup')" id="header-sync-badge" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition">
+        <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="header-sync-text">Offline</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="no-print flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 pb-28">
+
+    <!-- ================= TAB 1: ISI JSA ================= -->
+    <section id="tab-jsa" class="tab-panel space-y-4">
+      <!-- Intro Banner -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-50 text-safety-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">1. Formulir Job Safety Analysis (JSA)</h2>
+          <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Wajib diisi oleh PIC Vendor sebelum pekerjaan dimulai. Setelah disimpan, data akan otomatis terhubung ke Formulir Work Permit.</p>
+        </div>
+      </div>
+
+      <form id="jsa-form" class="space-y-4" novalidate>
+        <!-- Card: Informasi Event & Vendor -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800">Informasi Pekerjaan & Vendor</h3>
+            <span id="jsa-doc-preview" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">JSA-EVT/2026/001</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Event & Venue <span class="text-red-500">*</span></label>
+              <input type="text" id="jsa-event" required placeholder="Contoh: Jakarta Creative Fest - Hall A Senayan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Vendor / Kontraktor <span class="text-red-500">*</span></label>
+              <input type="text" id="jsa-vendor" required placeholder="Contoh: PT Rigging Jaya Nusantara" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Area / Zona Kerja <span class="text-red-500">*</span></label>
+              <input type="text" id="jsa-area" required placeholder="Contoh: Main Stage / Area Genset / FOH" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Pekerjaan <span class="text-red-500">*</span></label>
+              <input type="text" id="jsa-job" required placeholder="Contoh: Pemasangan Truss, Rigging & Panel LED" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Fase Pekerjaan <span class="text-red-500">*</span></label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="jsa-phase" value="Loading" class="peer sr-only" checked />
+                  <div class="touch-btn rounded-xl border border-slate-300 flex items-center justify-center text-xs font-semibold text-slate-600 peer-checked:bg-navy-800 peer-checked:text-white peer-checked:border-navy-800 transition">Loading</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="jsa-phase" value="Show Day" class="peer sr-only" />
+                  <div class="touch-btn rounded-xl border border-slate-300 flex items-center justify-center text-xs font-semibold text-slate-600 peer-checked:bg-navy-800 peer-checked:text-white peer-checked:border-navy-800 transition">Show Day</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="jsa-phase" value="Dismantle" class="peer sr-only" />
+                  <div class="touch-btn rounded-xl border border-slate-300 flex items-center justify-center text-xs font-semibold text-slate-600 peer-checked:bg-navy-800 peer-checked:text-white peer-checked:border-navy-800 transition">Dismantle</div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan <span class="text-red-500">*</span></label>
+              <input type="date" id="jsa-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama PIC Vendor <span class="text-red-500">*</span></label>
+              <input type="text" id="jsa-pic" required placeholder="Nama lengkap penanggung jawab" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">No. HP / WhatsApp PIC <span class="text-red-500">*</span></label>
+              <input type="tel" id="jsa-phone" required placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pekerja <span class="text-red-500">*</span></label>
+              <input type="number" id="jsa-workers" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card: Pilihan APD Wajib -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 border-b border-slate-100 pb-2.5">Alat Pelindung Diri (APD) Wajib</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="apd-container">
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-navy-800/40 transition">
+              <input type="checkbox" name="jsa-apd" value="Helm Proyek (Chin Strap)" checked class="w-5 h-5 rounded text-navy-800 focus:ring-navy-800" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Helm Proyek (Chin Strap)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-navy-800/40 transition">
+              <input type="checkbox" name="jsa-apd" value="Safety Shoes" checked class="w-5 h-5 rounded text-navy-800 focus:ring-navy-800" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Safety Shoes</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-navy-800/40 transition">
+              <input type="checkbox" name="jsa-apd" value="Rompi Reflektif" checked class="w-5 h-5 rounded text-navy-800 focus:ring-navy-800" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Rompi Reflektif</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-navy-800/40 transition">
+              <input type="checkbox" name="jsa-apd" value="Full Body Harness" class="w-5 h-5 rounded text-navy-800 focus:ring-navy-800" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Full Body Harness</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-navy-800/40 transition">
+              <input type="checkbox" name="jsa-apd" value="Sarung Tangan" checked class="w-5 h-5 rounded text-navy-800 focus:ring-navy-800" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Sarung Tangan</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-navy-800/40 transition">
+              <input type="checkbox" name="jsa-apd" value="Kacamata Safety" class="w-5 h-5 rounded text-navy-800 focus:ring-navy-800" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Kacamata Safety</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Card: Tahapan Kerja & Analisis Risiko (Dinamis) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800">Tahapan Kerja & Analisis Risiko</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Tambahkan setiap langkah pekerjaan beserta bahaya dan pengendaliannya.</p>
+            </div>
+            <button type="button" onclick="addJsaStep()" class="touch-btn px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-safety-600 text-xs font-bold border border-amber-200 inline-flex items-center gap-1 shrink-0 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              Tambah
+            </button>
+          </div>
+          <div id="jsa-steps-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Card: Tanda Tangan Digital PIC Vendor (JSA) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800">Tanda Tangan Digital PIC Vendor</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Goreskan tanda tangan menggunakan jari di kotak bawah ini.</p>
+            </div>
+            <button type="button" onclick="clearCanvas('jsa-sig-canvas')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">Hapus</button>
+          </div>
+          <div class="border-2 border-dashed border-slate-300 rounded-xl overflow-hidden">
+            <canvas id="jsa-sig-canvas" class="sig-canvas w-full h-40 block cursor-crosshair"></canvas>
+          </div>
+        </div>
+
+        <!-- Primary Action Button -->
+        <button type="button" onclick="saveJsaAndProceed()" class="touch-btn w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-900 text-white font-bold text-sm shadow-lg shadow-navy-900/20 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <span>Simpan JSA & Lanjut ke Work Permit</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ================= TAB 2: WORK PERMIT ================= -->
+    <section id="tab-permit" class="tab-panel hidden space-y-4">
+      <!-- Intro Banner -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">2. Formulir Work Permit (Izin Kerja)</h2>
+          <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Data otomatis terhubung dari JSA terakhir Anda. Lengkapi klasifikasi risiko, jadwal kerja, dan checklist kesiapan K3.</p>
+        </div>
+      </div>
+
+      <!-- Linked JSA Banner -->
+      <div id="wp-linked-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs text-amber-900 font-medium">
+          <svg class="w-4 h-4 text-safety-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+          <span>Terhubung otomatis dengan <strong id="wp-linked-jsa-no">JSA-EVT/2026/001</strong></span>
+        </div>
+        <button type="button" onclick="syncFromJsaDraft()" class="text-[11px] font-bold text-safety-600 underline shrink-0">Segarkan</button>
+      </div>
+
+      <form id="wp-form" class="space-y-4" novalidate>
+        <!-- Card: Data Umum Work Permit -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800">Informasi Umum Izin Kerja</h3>
+            <span id="wp-doc-preview" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">WP-EVT/2026/001</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Vendor / Kontraktor <span class="text-red-500">*</span></label>
+              <input type="text" id="wp-vendor" required placeholder="Nama perusahaan vendor" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Area / Zona Kerja <span class="text-red-500">*</span></label>
+              <input type="text" id="wp-area" required placeholder="Contoh: Main Stage / FOH" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Pekerjaan <span class="text-red-500">*</span></label>
+              <input type="text" id="wp-job" required placeholder="Ringkasan pekerjaan yang akan dilakukan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">PIC Vendor <span class="text-red-500">*</span></label>
+              <input type="text" id="wp-pic" required placeholder="Nama PIC" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">No. HP / WhatsApp PIC <span class="text-red-500">*</span></label>
+              <input type="tel" id="wp-phone" required placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pekerja <span class="text-red-500">*</span></label>
+              <input type="number" id="wp-workers" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50/50" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">No. JSA Terlampir</label>
+              <input type="text" id="wp-jsa-ref" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-600 font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card: Masa Berlaku Izin Kerja -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 border-b border-slate-100 pb-2.5">Masa Berlaku Izin Kerja</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-xs font-bold text-slate-700">Mulai Kerja <span class="text-red-500">*</span></div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="date" id="wp-start-date" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm bg-white" />
+                <input type="time" id="wp-start-time" value="08:00" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm bg-white" />
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-xs font-bold text-slate-700">Selesai Kerja <span class="text-red-500">*</span></div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="date" id="wp-end-date" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm bg-white" />
+                <input type="time" id="wp-end-time" value="18:00" required class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs sm:text-sm bg-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card: Klasifikasi Pekerjaan Berisiko Tinggi -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 border-b border-slate-100 pb-2.5">Klasifikasi Pekerjaan Berisiko Tinggi</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-navy-800/40">
+              <input type="checkbox" name="wp-risk" value="Pekerjaan Umum" class="w-5 h-5 rounded text-navy-800" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Pekerjaan Umum</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-amber-50/50 cursor-pointer hover:border-amber-400">
+              <input type="checkbox" name="wp-risk" value="Bekerja di Ketinggian (>1.8m/Rigging)" class="w-5 h-5 rounded text-amber-600" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Ketinggian (&gt;1.8m / Rigging)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-amber-50/50 cursor-pointer hover:border-amber-400">
+              <input type="checkbox" name="wp-risk" value="Kelistrikan / Genset" class="w-5 h-5 rounded text-amber-600" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Kelistrikan / Genset</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-red-50/40 cursor-pointer hover:border-red-300">
+              <input type="checkbox" name="wp-risk" value="Pekerjaan Panas / Hot Work" class="w-5 h-5 rounded text-red-600" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Pekerjaan Panas (Hot Work)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-amber-50/50 cursor-pointer hover:border-amber-400">
+              <input type="checkbox" name="wp-risk" value="Pengangkatan Berat / Lifting" class="w-5 h-5 rounded text-amber-600" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Pengangkatan Berat (Lifting)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-red-50/40 cursor-pointer hover:border-red-300">
+              <input type="checkbox" name="wp-risk" value="Material Berbahaya / B3" class="w-5 h-5 rounded text-red-600" />
+              <span class="text-xs sm:text-sm font-medium text-slate-800">Material Berbahaya / B3</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Card: Daftar Periksa Kesiapan K3 (7 Item) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+          <div class="border-b border-slate-100 pb-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800">Daftar Periksa Kesiapan K3 (7 Item)</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Pilih Ya, Tidak, atau N/A untuk setiap persyaratan keselamatan.</p>
+          </div>
+          <div id="wp-checklist-container" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Card: Tanda Tangan Pemohon Work Permit -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800">Tanda Tangan Pemohon (PIC Vendor)</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Dengan menandatangani, PIC menyatakan patuh pada prosedur K3 Event.</p>
+            </div>
+            <button type="button" onclick="clearCanvas('wp-sig-canvas')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">Hapus</button>
+          </div>
+          <div class="border-2 border-dashed border-slate-300 rounded-xl overflow-hidden">
+            <canvas id="wp-sig-canvas" class="sig-canvas w-full h-40 block cursor-crosshair"></canvas>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="button" id="btn-submit-wp" onclick="submitWorkPermit()" class="touch-btn w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/></svg>
+          <span>Kirim Izin Kerja ke Google Sheet (Realtime)</span>
+        </button>
+
+        <!-- Secondary Actions (Print PDF & WhatsApp) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="printCurrentSummary()" class="touch-btn py-3 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:bg-slate-50 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/></svg>
+            Cetak / PDF
+          </button>
+          <button type="button" onclick="sendViaWhatsApp()" class="touch-btn py-3 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:bg-emerald-100 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+            Kirim WhatsApp
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= TAB 3: STATUS & REKAP ================= -->
+    <section id="tab-rekap" class="tab-panel hidden space-y-4">
+      <!-- Metrics Summary -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 text-center">
+          <div id="metric-total" class="text-2xl font-extrabold text-navy-900">0</div>
+          <div class="text-[11px] font-medium text-slate-500 mt-0.5">Total Pengajuan</div>
+        </div>
+        <div class="bg-emerald-50 rounded-2xl p-3.5 shadow-sm border border-emerald-200 text-center">
+          <div id="metric-synced" class="text-2xl font-extrabold text-emerald-700">0</div>
+          <div class="text-[11px] font-medium text-emerald-700 mt-0.5">Tersinkron</div>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-3.5 shadow-sm border border-amber-200 text-center">
+          <div id="metric-pending" class="text-2xl font-extrabold text-amber-700">0</div>
+          <div class="text-[11px] font-medium text-amber-700 mt-0.5">Belum Sinkron</div>
+        </div>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="exportCsv()" class="touch-btn flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+          Export CSV
+        </button>
+        <a href="https://docs.google.com/spreadsheets/d/1r1U_psDrasorhdwN8kWTdM2G7LjstrZLPJRMIkOTHkE/edit" target="_blank" rel="noopener noreferrer" class="touch-btn flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+          Buka Google Sheet
+        </a>
+      </div>
+
+      <!-- Submissions List -->
+      <div id="rekap-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ================= TAB 4: SETUP GSHEET ================= -->
+    <section id="tab-setup" class="tab-panel hidden space-y-4">
+      <!-- Intro -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-navy-800 text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z"/></svg>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Setup Sinkronisasi Realtime Google Sheet</h2>
+          <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Hubungkan aplikasi ini langsung ke tab <strong>"Rekap Izin Kerja"</strong> di Google Sheet <strong>Formulir JSA &amp; Work Permit Vendor Event - 2026</strong>.</p>
+        </div>
+      </div>
+
+      <!-- URL Input Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+        <label class="block text-xs font-bold uppercase tracking-wider text-navy-800">URL Google Apps Script Web App</label>
+        <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-navy-800/30 focus:border-navy-800 bg-slate-50" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="saveGasUrl()" class="touch-btn py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">Simpan URL</button>
+          <button type="button" onclick="testGasConnection()" class="touch-btn py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold transition">Tes Koneksi</button>
+        </div>
+        <div id="gas-status-box" class="hidden text-xs rounded-xl p-3 font-medium"></div>
+      </div>
+
+      <!-- 3-Step Guide -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 border-b border-slate-100 pb-2">Panduan 3 Langkah Mudah</h3>
+        <ol class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+          <li class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-safety-500 text-navy-900 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Buka Google Sheet Anda, lalu klik menu <strong>Ekstensi (Extensions) &gt; Apps Script</strong>.</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-safety-500 text-navy-900 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>Hapus kode bawaan, lalu <strong>salin &amp; tempel</strong> kode di bawah ini. Klik ikon <strong>Simpan</strong>.</span>
+          </li>
+          <li class="flex gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-safety-500 text-navy-900 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Klik <strong>Deploy &gt; New deployment &gt; Web app</strong>. Pilih <em>Execute as: Me</em> dan <em>Who has access: Anyone</em>. Salin URL yang muncul ke kotak di atas lalu klik <strong>Simpan URL</strong>.</span>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Apps Script Code Box -->
+      <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-md border border-slate-800">
+        <div class="px-4 py-2.5 bg-slate-800 flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-200 font-mono">Code.gs (Google Apps Script)</span>
+          <button type="button" onclick="copyGasCode()" class="px-3 py-1.5 rounded-lg bg-safety-500 hover:bg-safety-400 text-navy-900 text-xs font-extrabold transition">Salin Kode</button>
+        </div>
+        <pre id="gas-code-block" class="p-4 text-[11px] leading-relaxed text-emerald-300 font-mono overflow-x-auto no-scrollbar">function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Rekap Izin Kerja");
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Tab Rekap Izin Kerja tidak ditemukan" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    var data = JSON.parse(e.postData.contents);
+    var nextRow = sheet.getLastRow() + 1;
+    var rowNo = Math.max(1, nextRow - 1);
+
+    if (data.test) {
+      return ContentService.createTextOutput(JSON.stringify({ status: "ok", message: "Koneksi berhasil ke Google Sheet!" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Urutan kolom persis sesuai Tab "Rekap Izin Kerja"
+    sheet.appendRow([
+      rowNo,
+      data.noWorkPermit || "",
+      data.noJsa || "",
+      data.namaVendor || "",
+      data.areaKerja || "",
+      data.jenisPekerjaan || "",
+      data.klasifikasiRisiko || "",
+      data.picVendor || "",
+      data.noHpPic || "",
+      data.jmlPekerja || "",
+      data.mulai || "",
+      data.selesai || "",
+      data.statusInduction || "Belum",
+      data.statusVerifikasi || "Menunggu Verifikasi",
+      data.statusIzin || "Active",
+      "",
+      ""
+    ]);
+
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok", row: nextRow }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+      </div>
+
+      <!-- Developer Credit Footer -->
+      <div class="text-center py-3 text-[11px] text-slate-500">
+        <p class="font-semibold text-slate-700">PT Persaudaraan Kreatif Utama</p>
+        <p>Dikembangkan oleh Decky Sasongko, ST. • Safety &amp; Security Event System</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Tab Navigation (Thumb-friendly Mobile Navigation) -->
+  <nav class="no-print fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 px-1 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+      <button type="button" onclick="switchTab('jsa')" data-tab="jsa" class="nav-btn touch-btn flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-navy-800 bg-navy-800/5 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="text-[10px] font-bold">Isi JSA</span>
+      </button>
+      <button type="button" onclick="switchTab('permit')" data-tab="permit" class="nav-btn touch-btn flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-slate-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+        <span class="text-[10px] font-semibold">Work Permit</span>
+      </button>
+      <button type="button" onclick="switchTab('rekap')" data-tab="rekap" class="nav-btn touch-btn relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-slate-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+        <span class="text-[10px] font-semibold">Status &amp; Rekap</span>
+        <span id="nav-rekap-badge" class="hidden absolute top-1 right-4 min-w-[16px] h-4 px-1 rounded-full bg-safety-500 text-navy-900 text-[9px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+      <button type="button" onclick="switchTab('setup')" data-tab="setup" class="nav-btn touch-btn flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-slate-500 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-semibold">Setup GSheet</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Printable PDF Summary Container -->
+  <div id="print-area" class="hidden p-4 text-slate-900 text-xs"></div>
+
+  <script>
+    // ================= CONSTANTS & STATE =================
+    const STORAGE_KEYS = {
+      GAS_URL: 'pku_jsa_gas_url_v1',
+      RECORDS: 'pku_jsa_wp_records_v1',
+      LAST_JSA: 'pku_jsa_last_draft_v1',
+    };
+
+    const CHECKLIST_ITEMS = [
+      'Dokumen JSA sudah dilampirkan & dipahami seluruh pekerja',
+      'Pekerja telah mengikuti Safety Induction & memakai ID/Wristband',
+      'Seluruh pekerja mengenakan APD lengkap sesuai risiko',
+      'Peralatan kerja (kabel, scaffolding, hoist, tangga) layak pakai',
+      'Tersedia APAR di dekat area Hot Work / panel listrik (maks. 5 m)',
+      'Area kerja sudah dibatasi dengan safety line / barricade',
+      'Pekerja dalam kondisi sehat, fit, dan bebas alkohol/obat terlarang',
+    ];
+
+    let jsaStepCounter = 0;
+    const canvasPads = {};
+
+    // ================= INITIALIZATION =================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Set default dates to today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('jsa-date').value = today;
+      document.getElementById('wp-start-date').value = today;
+      document.getElementById('wp-end-date').value = today;
+
+      // Render checklist
+      renderChecklist();
+
+      // Add 1 default JSA step row
+      addJsaStep({
+        step: 'Bongkar muat material & persiapan area kerja',
+        hazard: 'Tergencet, tertimpa material, cedera punggung',
+        risk: 'Memar, patah tulang, terkilir',
+        level: 'Sedang',
+        control: 'Gunakan troli, pasang barikade, wajib safety shoes & sarung tangan',
+        pic: 'Supervisor Vendor',
+      });
+
+      // Initialize Signature Canvases
+      initSignatureCanvas('jsa-sig-canvas');
+      initSignatureCanvas('wp-sig-canvas');
+
+      // Load saved GAS URL
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || '';
+      document.getElementById('gas-url-input').value = savedUrl;
+      updateHeaderSyncBadge();
+
+      // Load doc previews & records
+      updateDocNumberPreviews();
+      renderRekapList();
+
+      // Restore last JSA draft if present
+      const lastJsa = getLastJsaDraft();
+      if (lastJsa) {
+        applyJsaToWorkPermit(lastJsa);
+      }
+    });
+
+    // ================= NAVIGATION =================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('text-navy-800', isActive);
+        btn.classList.toggle('bg-navy-800/5', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+      });
+
+      // Resize canvas when tab becomes visible
+      if (tabId === 'jsa') resizeCanvas('jsa-sig-canvas');
+      if (tabId === 'permit') resizeCanvas('wp-sig-canvas');
+      if (tabId === 'rekap') renderRekapList();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ================= TOAST & MODAL =================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-500 text-navy-900',
+        info: 'bg-navy-900 text-white',
+      };
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto mb-2 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.innerHTML = '';
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function showModal({ title, message, confirmText = 'Mengerti', cancelText = null, onConfirm = null }) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const actions = document.getElementById('modal-actions');
+      actions.innerHTML = '';
+
+      if (cancelText) {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold';
+        cancelBtn.textContent = cancelText;
+        cancelBtn.onclick = () => overlay.classList.add('hidden');
+        actions.appendChild(cancelBtn);
+      }
+
+      const okBtn = document.createElement('button');
+      okBtn.className = 'px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold';
+      okBtn.textContent = confirmText;
+      okBtn.onclick = () => {
+        overlay.classList.add('hidden');
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      actions.appendChild(okBtn);
+      overlay.classList.remove('hidden');
+    }
+
+    // ================= DOCUMENT NUMBERING =================
+    function getRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+    }
+
+    function getNextSequenceNumber() {
+      const records = getRecords();
+      return String(records.length + 1).padStart(3, '0');
+    }
+
+    function updateDocNumberPreviews() {
+      const seq = getNextSequenceNumber();
+      const jsaNo = `JSA-EVT/2026/${seq}`;
+      const wpNo = `WP-EVT/2026/${seq}`;
+      document.getElementById('jsa-doc-preview').textContent = jsaNo;
+      document.getElementById('wp-doc-preview').textContent = wpNo;
+      if (!document.getElementById('wp-jsa-ref').value) {
+        document.getElementById('wp-jsa-ref').value = jsaNo;
+      }
+    }
+
+    // ================= JSA DYNAMIC STEPS =================
+    function addJsaStep(prefill = {}) {
+      jsaStepCounter++;
+      const id = jsaStepCounter;
+      const list = document.getElementById('jsa-steps-list');
+      const card = document.createElement('div');
+      card.className = 'jsa-step-card rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5';
+      card.dataset.stepId = id;
+
+      const levelVal = prefill.level || 'Sedang';
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-navy-800 step-number-label">Langkah #${list.children.length + 1}</span>
+          <button type="button" onclick="removeJsaStep(this)" class="text-[11px] font-bold text-red-600 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 transition">Hapus</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tahapan Kerja</label>
+            <input type="text" class="step-work w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" placeholder="Urutan aktivitas kerja..." value="${escapeHtml(prefill.step || '')}" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Potensi Bahaya</label>
+            <input type="text" class="step-hazard w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" placeholder="Contoh: Jatuh, tersengat listrik" value="${escapeHtml(prefill.hazard || '')}" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Risiko / Dampak</label>
+            <input type="text" class="step-risk w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" placeholder="Contoh: Cedera berat, luka bakar" value="${escapeHtml(prefill.risk || '')}" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tingkat Risiko</label>
+            <select class="step-level w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold">
+              <option value="Rendah" ${levelVal === 'Rendah' ? 'selected' : ''}>Rendah</option>
+              <option value="Sedang" ${levelVal === 'Sedang' ? 'selected' : ''}>Sedang</option>
+              <option value="Tinggi" ${levelVal === 'Tinggi' ? 'selected' : ''}>Tinggi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">PIC Pelaksana</label>
+            <input type="text" class="step-pic w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" placeholder="Nama / posisi PIC" value="${escapeHtml(prefill.pic || '')}" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pengendalian Risiko (Control Measures)</label>
+            <textarea rows="2" class="step-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" placeholder="Tindakan pencegahan / APD / barikade...">${escapeHtml(prefill.control || '')}</textarea>
+          </div>
+        </div>
+      `;
+      list.appendChild(card);
+      renumberJsaSteps();
+    }
+
+    function removeJsaStep(btn) {
+      const list = document.getElementById('jsa-steps-list');
+      if (list.children.length <= 1) {
+        showToast('Minimal harus ada 1 tahapan kerja di JSA.', 'warning');
+        return;
+      }
+      btn.closest('.jsa-step-card').remove();
+      renumberJsaSteps();
+    }
+
+    function renumberJsaSteps() {
+      document.querySelectorAll('#jsa-steps-list .step-number-label').forEach((el, idx) => {
+        el.textContent = `Langkah #${idx + 1}`;
+      });
+    }
+
+    // ================= CHECKLIST RENDERING =================
+    function renderChecklist() {
+      const container = document.getElementById('wp-checklist-container');
+      container.innerHTML = CHECKLIST_ITEMS.map((item, idx) => `
+        <div class="py-3 space-y-2">
+          <div class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+            <span class="font-bold text-navy-800 mr-1">${idx + 1}.</span>${item}
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="chk-${idx}" value="Ya" checked class="peer sr-only" />
+              <div class="py-2 rounded-lg border border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">Ya</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="chk-${idx}" value="Tidak" class="peer sr-only" />
+              <div class="py-2 rounded-lg border border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-600 peer-checked:bg-red-600 peer-checked:text-white peer-checked:border-red-600 transition">Tidak</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="chk-${idx}" value="N/A" class="peer sr-only" />
+              <div class="py-2 rounded-lg border border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-600 peer-checked:bg-slate-600 peer-checked:text-white peer-checked:border-slate-600 transition">N/A</div>
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ================= SIGNATURE CANVAS (TOUCH & MOUSE) =================
+    function initSignatureCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvasPads[canvasId] = { canvas, ctx, drawing: false, hasSigned: false };
+
+      resizeCanvas(canvasId);
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top,
+        };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        const pad = canvasPads[canvasId];
+        pad.drawing = true;
+        pad.hasSigned = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      };
+
+      const draw = (e) => {
+        const pad = canvasPads[canvasId];
+        if (!pad.drawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      };
+
+      const endDraw = () => {
+        canvasPads[canvasId].drawing = false;
+      };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', draw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', draw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+    }
+
+    function resizeCanvas(canvasId) {
+      const pad = canvasPads[canvasId];
+      if (!pad) return;
+      const rect = pad.canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      pad.canvas.width = rect.width * ratio;
+      pad.canvas.height = rect.height * ratio;
+      pad.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function clearCanvas(canvasId) {
+      const pad = canvasPads[canvasId];
+      if (!pad) return;
+      pad.ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
+      pad.hasSigned = false;
+    }
+
+    function getCanvasDataUrl(canvasId) {
+      const pad = canvasPads[canvasId];
+      if (!pad || !pad.hasSigned) return '';
+      return pad.canvas.toDataURL('image/png');
+    }
+
+    // ================= JSA SAVE & LINK =================
+    function collectJsaData() {
+      const seq = getNextSequenceNumber();
+      const noJsa = `JSA-EVT/2026/${seq}`;
+      const phase = document.querySelector('input[name="jsa-phase"]:checked')?.value || 'Loading';
+      const apd = Array.from(document.querySelectorAll('input[name="jsa-apd"]:checked')).map((el) => el.value);
+      const steps = Array.from(document.querySelectorAll('#jsa-steps-list .jsa-step-card')).map((card) => ({
+        step: card.querySelector('.step-work').value.trim(),
+        hazard: card.querySelector('.step-hazard').value.trim(),
+        risk: card.querySelector('.step-risk').value.trim(),
+        level: card.querySelector('.step-level').value,
+        control: card.querySelector('.step-control').value.trim(),
+        pic: card.querySelector('.step-pic').value.trim(),
+      }));
+
+      return {
+        noJsa,
+        namaEvent: document.getElementById('jsa-event').value.trim(),
+        namaVendor: document.getElementById('jsa-vendor').value.trim(),
+        areaKerja: document.getElementById('jsa-area').value.trim(),
+        jenisPekerjaan: document.getElementById('jsa-job').value.trim(),
+        fase: phase,
+        tanggal: document.getElementById('jsa-date').value,
+        picVendor: document.getElementById('jsa-pic').value.trim(),
+        noHpPic: document.getElementById('jsa-phone').value.trim(),
+        jmlPekerja: document.getElementById('jsa-workers').value || '1',
+        apd,
+        steps,
+        signature: getCanvasDataUrl('jsa-sig-canvas'),
+      };
+    }
+
+    function saveJsaAndProceed() {
+      const data = collectJsaData();
+      if (!data.namaEvent || !data.namaVendor || !data.areaKerja || !data.jenisPekerjaan || !data.picVendor || !data.noHpPic) {
+        showToast('Mohon lengkapi seluruh kolom bertanda bintang (*) pada Form JSA.', 'warning');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.LAST_JSA, JSON.stringify(data));
+      applyJsaToWorkPermit(data);
+      showToast(`JSA (${data.noJsa}) tersimpan! Silakan lanjutkan Work Permit.`, 'success');
+      switchTab('permit');
+    }
+
+    function getLastJsaDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LAST_JSA);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function applyJsaToWorkPermit(jsa) {
+      if (!jsa) return;
+      document.getElementById('wp-vendor').value = jsa.namaVendor || '';
+      document.getElementById('wp-area').value = jsa.areaKerja || '';
+      document.getElementById('wp-job').value = jsa.jenisPekerjaan || '';
+      document.getElementById('wp-pic').value = jsa.picVendor || '';
+      document.getElementById('wp-phone').value = jsa.noHpPic || '';
+      document.getElementById('wp-workers').value = jsa.jmlPekerja || '1';
+      document.getElementById('wp-jsa-ref').value = jsa.noJsa || '';
+      if (jsa.tanggal) {
+        document.getElementById('wp-start-date').value = jsa.tanggal;
+        document.getElementById('wp-end-date').value = jsa.tanggal;
+      }
+      document.getElementById('wp-linked-jsa-no').textContent = jsa.noJsa || '';
+      document.getElementById('wp-linked-banner').classList.remove('hidden');
+    }
+
+    function syncFromJsaDraft() {
+      const draft = getLastJsaDraft();
+      if (draft) {
+        applyJsaToWorkPermit(draft);
+        showToast('Data Work Permit disinkronkan dari draf JSA terakhir.', 'info');
+      } else {
+        showToast('Belum ada draf JSA yang tersimpan.', 'warning');
+      }
+    }
+
+    // ================= SUBMIT WORK PERMIT =================
+    function collectWorkPermitPayload() {
+      const seq = getNextSequenceNumber();
+      const noWorkPermit = `WP-EVT/2026/${seq}`;
+      const noJsa = document.getElementById('wp-jsa-ref').value.trim() || `JSA-EVT/2026/${seq}`;
+      const risks = Array.from(document.querySelectorAll('input[name="wp-risk"]:checked')).map((el) => el.value);
+      const checklist = CHECKLIST_ITEMS.map((item, idx) => ({
+        item,
+        status: document.querySelector(`input[name="chk-${idx}"]:checked`)?.value || 'Ya',
+      }));
+
+      const startDate = document.getElementById('wp-start-date').value;
+      const startTime = document.getElementById('wp-start-time').value;
+      const endDate = document.getElementById('wp-end-date').value;
+      const endTime = document.getElementById('wp-end-time').value;
+
+      return {
+        id: Date.now().toString(),
+        noWorkPermit,
+        noJsa,
+        namaEvent: document.getElementById('jsa-event').value.trim() || '-',
+        namaVendor: document.getElementById('wp-vendor').value.trim(),
+        areaKerja: document.getElementById('wp-area').value.trim(),
+        jenisPekerjaan: document.getElementById('wp-job').value.trim(),
+        klasifikasiRisiko: risks.length ? risks.join(', ') : 'Pekerjaan Umum',
+        picVendor: document.getElementById('wp-pic').value.trim(),
+        noHpPic: document.getElementById('wp-phone').value.trim(),
+        jmlPekerja: document.getElementById('wp-workers').value || '1',
+        mulai: `${formatDateId(startDate)} ${startTime}`,
+        selesai: `${formatDateId(endDate)} ${endTime}`,
+        checklist,
+        signature: getCanvasDataUrl('wp-sig-canvas'),
+        statusInduction: 'Belum',
+        statusVerifikasi: 'Menunggu Verifikasi',
+        statusIzin: 'Active',
+        synced: false,
+        createdAt: new Date().toLocaleString('id-ID'),
+      };
+    }
+
+    async function submitWorkPermit() {
+      const payload = collectWorkPermitPayload();
+      if (!payload.namaVendor || !payload.areaKerja || !payload.jenisPekerjaan || !payload.picVendor || !payload.noHpPic) {
+        showToast('Mohon lengkapi seluruh kolom bertanda bintang (*) pada Work Permit.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-wp');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> <span>Mengirim Data...</span>`;
+
+      const gasUrl = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || '').trim();
+      let syncSuccess = false;
+
+      if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          syncSuccess = true;
+        } catch (err) {
+          syncSuccess = false;
+        }
+      }
+
+      payload.synced = syncSuccess;
+      const records = getRecords();
+      records.unshift(payload);
+      saveRecords(records);
+
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+
+      updateDocNumberPreviews();
+      renderRekapList();
+
+      if (syncSuccess) {
+        showModal({
+          title: 'Berhasil Terkirim ke Google Sheet!',
+          message: `Nomor Izin Kerja ${payload.noWorkPermit} (${payload.namaVendor}) telah disimpan dan dikirim secara realtime ke tab "Rekap Izin Kerja".`,
+          confirmText: 'Lihat Rekap',
+          onConfirm: () => switchTab('rekap'),
+        });
+      } else {
+        showModal({
+          title: 'Tersimpan di Perangkat (Belum Tersinkron)',
+          message: gasUrl
+            ? `Pengajuan ${payload.noWorkPermit} tersimpan lokal, namun gagal terhubung ke URL Google Apps Script. Anda bisa klik "Kirim Ulang" di tab Status & Rekap.`
+            : `Pengajuan ${payload.noWorkPermit} tersimpan di perangkat. Silakan atur URL Apps Script di tab "Setup GSheet" untuk sinkronisasi otomatis ke Google Sheet.`,
+          confirmText: 'Ke Tab Status & Rekap',
+          cancelText: 'Atur GSheet',
+          onConfirm: () => switchTab('rekap'),
+        });
+      }
+    }
+
+    async function retrySyncRecord(recordId) {
+      const gasUrl = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || '').trim();
+      if (!gasUrl) {
+        showToast('URL Apps Script belum diatur di tab Setup GSheet.', 'warning');
+        switchTab('setup');
+        return;
+      }
+      const records = getRecords();
+      const idx = records.findIndex((r) => r.id === recordId);
+      if (idx === -1) return;
+
+      showToast('Mengirim ulang ke Google Sheet...', 'info');
+      try {
+        await fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(records[idx]),
+        });
+        records[idx].synced = true;
+        saveRecords(records);
+        renderRekapList();
+        showToast(`Berhasil mengirim ulang ${records[idx].noWorkPermit}!`, 'success');
+      } catch {
+        showToast('Gagal terhubung ke Google Sheet. Periksa koneksi & URL Web App.', 'error');
+      }
+    }
+
+    // ================= REKAP LIST & EXPORT =================
+    function renderRekapList() {
+      const records = getRecords();
+      const syncedCount = records.filter((r) => r.synced).length;
+      const pendingCount = records.length - syncedCount;
+
+      document.getElementById('metric-total').textContent = records.length;
+      document.getElementById('metric-synced').textContent = syncedCount;
+      document.getElementById('metric-pending').textContent = pendingCount;
+
+      const badge = document.getElementById('nav-rekap-badge');
+      if (records.length > 0) {
+        badge.textContent = records.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const list = document.getElementById('rekap-list');
+      if (records.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-700">Belum Ada Pengajuan Izin Kerja</p>
+            <p class="text-xs text-slate-500 mt-1">Mulai dengan mengisi Formulir JSA pada tab pertama.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = records.map((rec) => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-navy-900">${escapeHtml(rec.noWorkPermit)}</div>
+              <div class="text-[11px] font-medium text-slate-500">Ref: ${escapeHtml(rec.noJsa)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${rec.synced ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+              ${rec.synced ? 'Tersinkron GSheet' : 'Belum Tersinkron'}
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs border-t border-slate-100 pt-2">
+            <div class="col-span-2 font-bold text-slate-900">${escapeHtml(rec.namaVendor)}</div>
+            <div class="text-slate-600"><span class="text-slate-400">Area:</span> ${escapeHtml(rec.areaKerja)}</div>
+            <div class="text-slate-600"><span class="text-slate-400">Pekerja:</span> ${escapeHtml(rec.jmlPekerja)} org</div>
+            <div class="col-span-2 text-slate-600"><span class="text-slate-400">Risiko:</span> ${escapeHtml(rec.klasifikasiRisiko)}</div>
+            <div class="col-span-2 text-[11px] text-slate-500">${escapeHtml(rec.mulai)} s/d ${escapeHtml(rec.selesai)}</div>
+          </div>
+          ${!rec.synced ? `
+            <div class="pt-1">
+              <button type="button" onclick="retrySyncRecord('${rec.id}')" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold transition">
+                Kirim Ulang ke GSheet
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function exportCsv() {
+      const records = getRecords();
+      if (records.length === 0) {
+        showToast('Belum ada data untuk diekspor ke CSV.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'No.', 'No. Work Permit', 'No. JSA Terlampir', 'Nama Vendor / Kontraktor',
+        'Area / Zona Kerja', 'Jenis Pekerjaan', 'Klasifikasi Risiko', 'PIC Vendor',
+        'No. HP PIC', 'Jml Pekerja', 'Tgl & Jam Mulai', 'Tgl & Jam Selesai',
+        'Status Induction', 'Status Verifikasi Safety', 'Status Izin', 'Tgl/Jam Closed', 'Paraf Safety Officer'
+      ];
+
+      const csvEscape = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+      const rows = records.map((r, i) => [
+        i + 1, r.noWorkPermit, r.noJsa, r.namaVendor, r.areaKerja, r.jenisPekerjaan,
+        r.klasifikasiRisiko, r.picVendor, r.noHpPic, r.jmlPekerja, r.mulai, r.selesai,
+        r.statusInduction, r.statusVerifikasi, r.statusIzin, '', ''
+      ].map(csvEscape).join(','));
+
+      const csvContent = [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_Izin_Kerja_Vendor_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh sesuai format Google Sheet!', 'success');
+    }
+
+    // ================= SETUP GOOGLE APPS SCRIPT =================
+    function saveGasUrl() {
+      const url = document.getElementById('gas-url-input').value.trim();
+      if (url && !url.startsWith('https://script.google.com/')) {
+        showToast('URL sebaiknya berawal dengan https://script.google.com/', 'warning');
+      }
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, url);
+      updateHeaderSyncBadge();
+      showToast(url ? 'URL Google Apps Script berhasil disimpan!' : 'URL dikosongkan (mode offline).', 'success');
+    }
+
+    async function testGasConnection() {
+      const url = document.getElementById('gas-url-input').value.trim();
+      const box = document.getElementById('gas-status-box');
+      if (!url) {
+        showToast('Masukkan URL Web App Apps Script terlebih dahulu.', 'warning');
+        return;
+      }
+      box.className = 'text-xs rounded-xl p-3 font-medium bg-slate-100 text-slate-700';
+      box.textContent = 'Mengetes koneksi ke Google Apps Script...';
+      box.classList.remove('hidden');
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ test: true }),
+        });
+        box.className = 'text-xs rounded-xl p-3 font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        box.textContent = 'Permintaan tes berhasil dikirim! Pastikan Web App di-deploy dengan akses "Anyone" agar baris baru langsung masuk ke Google Sheet.';
+      } catch (err) {
+        box.className = 'text-xs rounded-xl p-3 font-semibold bg-red-50 text-red-700 border border-red-200';
+        box.textContent = 'Gagal terhubung. Periksa kembali koneksi internet dan URL Web App Anda.';
+      }
+    }
+
+    function updateHeaderSyncBadge() {
+      const url = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || '').trim();
+      const dot = document.getElementById('header-sync-dot');
+      const text = document.getElementById('header-sync-text');
+      if (url) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'GSheet Siap';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = 'Setup GSheet';
+      }
+    }
+
+    function copyGasCode() {
+      const codeText = document.getElementById('gas-code-block').innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = codeText;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode Google Apps Script berhasil disalin!', 'success');
+      } catch {
+        showToast('Gagal menyalin otomatis. Silakan blok & salin manual.', 'warning');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ================= PRINT PDF & WHATSAPP =================
+    function printCurrentSummary() {
+      const p = collectWorkPermitPayload();
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = `
+        <div style="border: 2px solid #0f172a; padding: 16px; border-radius: 8px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:2px solid #f59e0b; padding-bottom:10px; margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0; font-size:16px; font-weight:800; color:#0f172a;">RINGKASAN WORK PERMIT & JSA VENDOR</h2>
+              <p style="margin:2px 0 0; font-size:11px; color:#475569;">PT Persaudaraan Kreatif Utama • K3 Event</p>
+            </div>
+            <div style="text-align:right; font-size:11px;">
+              <div><strong>${escapeHtml(p.noWorkPermit)}</strong></div>
+              <div>Ref: ${escapeHtml(p.noJsa)}</div>
+            </div>
+          </div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:11px;">
+            <tr><td style="padding:4px 0; width:35%;"><strong>Nama Vendor</strong></td><td>: ${escapeHtml(p.namaVendor || '-')}</td></tr>
+            <tr><td style="padding:4px 0;"><strong>Area / Zona Kerja</strong></td><td>: ${escapeHtml(p.areaKerja || '-')}</td></tr>
+            <tr><td style="padding:4px 0;"><strong>Jenis Pekerjaan</strong></td><td>: ${escapeHtml(p.jenisPekerjaan || '-')}</td></tr>
+            <tr><td style="padding:4px 0;"><strong>Klasifikasi Risiko</strong></td><td>: ${escapeHtml(p.klasifikasiRisiko)}</td></tr>
+            <tr><td style="padding:4px 0;"><strong>PIC &amp; No. HP</strong></td><td>: ${escapeHtml(p.picVendor || '-')} (${escapeHtml(p.noHpPic || '-')})</td></tr>
+            <tr><td style="padding:4px 0;"><strong>Jumlah Pekerja</strong></td><td>: ${escapeHtml(p.jmlPekerja)} orang</td></tr>
+            <tr><td style="padding:4px 0;"><strong>Masa Berlaku</strong></td><td>: ${escapeHtml(p.mulai)} s/d ${escapeHtml(p.selesai)}</td></tr>
+          </table>
+          <div style="margin-top:20px; display:flex; justify-content:space-between; text-align:center;">
+            <div style="width:45%;">
+              <p style="margin-bottom:4px;"><strong>Pemohon (PIC Vendor)</strong></p>
+              ${p.signature ? `<img src="${p.signature}" style="height:55px; margin:0 auto;" />` : '<div style="height:55px;"></div>'}
+              <div style="border-top:1px solid #334155; padding-top:4px;">${escapeHtml(p.picVendor || '_____________')}</div>
+            </div>
+            <div style="width:45%;">
+              <p style="margin-bottom:4px;"><strong>Safety Officer EO</strong></p>
+              <div style="height:55px;"></div>
+              <div style="border-top:1px solid #334155; padding-top:4px;">PT Persaudaraan Kreatif Utama</div>
+            </div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function sendViaWhatsApp() {
+      const p = collectWorkPermitPayload();
+      const text = [
+        `*PENGAJUAN IZIN KERJA (WORK PERMIT) & JSA VENDOR*`,
+        `PT Persaudaraan Kreatif Utama`,
+        ``,
+        `No. WP: ${p.noWorkPermit}`,
+        `No. JSA: ${p.noJsa}`,
+        `Vendor: ${p.namaVendor || '-'}`,
+        `Area Kerja: ${p.areaKerja || '-'}`,
+        `Pekerjaan: ${p.jenisPekerjaan || '-'}`,
+        `Risiko: ${p.klasifikasiRisiko}`,
+        `PIC: ${p.picVendor || '-'} (${p.noHpPic || '-'})`,
+        `Jml Pekerja: ${p.jmlPekerja} orang`,
+        `Jadwal: ${p.mulai} s/d ${p.selesai}`,
+        ``,
+        `Mohon verifikasi dari Safety & Security Officer EO. Terima kasih.`
+      ].join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // ================= HELPERS =================
+    function formatDateId(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
